@@ -1,9 +1,11 @@
 /* Hiten Patel portfolio
+   - smooth scrolling (Lenis, loaded before this file; the page works without it)
+   - giant name that rises in on load, with the live-call card resting over it
+   - hero scenes: a liquid blob at the cursor shows the next one, a click floods the hero with it
    - live-caption intro with a voice waveform
-   - project list that swaps the preview on scroll, hover and focus
+   - stacked project cards, and section motion tied to the scroll position
    - "Ask this site": voice or typed questions, answered out loud with a word-synced caption
-   - nav, theme toggle, contact form validation
-   No libraries. */
+   - nav, theme toggle, contact form validation */
 
 (() => {
     'use strict';
@@ -21,10 +23,57 @@
         try { localStorage.setItem('theme', next); } catch (e) { /* storage unavailable */ }
         waves.forEach(w => w.refreshColour());
     };
-    document.querySelector('.theme-toggle')?.addEventListener('click', () => {
-        setTheme(effectiveTheme() === 'dark' ? 'light' : 'dark');
+    // the new theme spreads out from the toggle where the browser supports view transitions
+    document.querySelector('.theme-toggle')?.addEventListener('click', (e) => {
+        const next = effectiveTheme() === 'dark' ? 'light' : 'dark';
+        if (!document.startViewTransition || reduceMotion.matches) { setTheme(next); return; }
+        const r = e.currentTarget.getBoundingClientRect();
+        const x = r.left + r.width / 2, y = r.top + r.height / 2;
+        const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+        document.startViewTransition(() => setTheme(next)).ready.then(() => {
+            root.animate(
+                { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+                { duration: 750, easing: 'cubic-bezier(.65, 0, .2, 1)', pseudoElement: '::view-transition-new(root)' }
+            );
+        }).catch(() => { /* the theme has still changed */ });
     });
     systemDark.addEventListener?.('change', () => waves.forEach(w => w.refreshColour()));
+
+    /* ---------- smooth scrolling ---------- */
+    const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    const smooth = (() => {
+        let lenis = null;
+        const loop = (time) => { if (!lenis) return; lenis.raf(time); requestAnimationFrame(loop); };
+        const start = () => {
+            if (lenis || reduceMotion.matches || typeof window.Lenis !== 'function') return;
+            lenis = new window.Lenis({ duration: 1.15, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
+            requestAnimationFrame(loop);
+        };
+        const stop = () => { if (lenis) { lenis.destroy(); lenis = null; } };
+        start();
+        reduceMotion.addEventListener?.('change', () => (reduceMotion.matches ? stop() : start()));
+
+        // y is a number, or an element whose top should land `offset` px below the viewport top
+        const to = (target, offset = 84) => {
+            const y = typeof target === 'number' ? target : target.getBoundingClientRect().top + window.scrollY - offset;
+            if (lenis) lenis.scrollTo(y, { duration: 1.3 });
+            else window.scrollTo({ top: y, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+        };
+        return { to };
+    })();
+
+    // in-page links glide to their section (the skip link keeps the browser's own jump)
+    document.addEventListener('click', (e) => {
+        const a = e.target.closest?.('a[href^="#"]');
+        if (!a || a.classList.contains('skip-link') || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+        const id = a.getAttribute('href').slice(1);
+        if (!id) return;
+        const target = id === 'top' ? 0 : document.getElementById(id);
+        if (target === null) return;
+        e.preventDefault();
+        smooth.to(target);
+        if (id !== 'top') history.replaceState(null, '', '#' + id);
+    });
 
     /* ---------- header + nav ---------- */
     const header = document.querySelector('.site-header');
@@ -45,8 +94,30 @@
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && nav.classList.contains('is-open')) { setMenu(false); menuBtn.focus(); }
     });
+    // a tap anywhere else closes the menu, and does nothing more
+    document.addEventListener('click', (e) => {
+        if (!nav.classList.contains('is-open') || header.contains(e.target)) return;
+        e.preventDefault(); e.stopPropagation();
+        setMenu(false);
+    }, true);
 
     const navLinks = [...nav.querySelectorAll('a[href^="#"]')];
+
+    // one marker glides between the menu links: to the current section, or to the link being pointed at
+    const marker = document.createElement('span');
+    marker.className = 'nav-marker';
+    marker.setAttribute('aria-hidden', 'true');
+    nav.appendChild(marker);
+    nav.classList.add('has-marker');
+    const placeMarker = (link) => {
+        const a = link || nav.querySelector('a.is-current');
+        marker.classList.toggle('is-on', !!a);
+        if (a) marker.style.transform = `translateX(${a.offsetLeft + a.offsetWidth / 2 - 9}px)`;
+    };
+    nav.querySelectorAll('a').forEach(a => a.addEventListener('pointerenter', () => placeMarker(a)));
+    nav.addEventListener('pointerleave', () => placeMarker());
+    window.addEventListener('resize', () => placeMarker());
+
     const sectionObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (!entry.isIntersecting) return;
@@ -55,12 +126,15 @@
                 a.classList.toggle('is-current', on);
                 if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
             });
+            placeMarker();
         });
     }, { rootMargin: '-45% 0px -50% 0px' });
     navLinks.forEach(a => {
         const s = document.querySelector(a.getAttribute('href'));
         if (s) sectionObserver.observe(s);
     });
+    const heroSection = document.querySelector('.hero');
+    if (heroSection) sectionObserver.observe(heroSection);   // back at the top, no link is current
 
     /* ---------- waveform (used by the hero and by the Ask panel) ---------- */
     const makeWave = (canvas, { interactive = true } = {}) => {
@@ -77,7 +151,7 @@
         const t0 = performance.now();
 
         const refreshColour = () => {
-            colour = getComputedStyle(root).getPropertyValue('--ultra').trim() || colour;
+            colour = getComputedStyle(canvas).color || colour;
             if (!running) draw(performance.now());
         };
 
@@ -180,7 +254,10 @@
     };
     const wave = makeWave(document.querySelector('[data-wave]'));
 
-    /* ---------- live-caption intro ---------- */
+    /* ---------- live-caption intro ----------
+       On load it plays silently (browsers block sound until the visitor interacts).
+       "Replay intro" is a click, so it also reads the intro aloud and the caption
+       follows the spoken words. */
     (() => {
         const h1 = document.querySelector('[data-transcript]');
         if (!h1) return;
@@ -188,172 +265,587 @@
         const status = document.querySelector('[data-status]');
         const timer = document.querySelector('[data-timer]');
         const replayBtn = document.querySelector('[data-replay]');
+        const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
 
         // wrap every word in a span, keeping the spaces as text so line breaks stay natural
         const text = h1.textContent.trim();
         h1.textContent = '';
         const words = [];
+        const starts = [];   // character offset of each word, to match speech progress
+        let pos = 0;
         text.split(/(\s+)/).forEach(part => {
-            if (/^\s+$/.test(part)) { h1.appendChild(document.createTextNode(' ')); return; }
             if (!part) return;
+            if (/^\s+$/.test(part)) { h1.appendChild(document.createTextNode(' ')); pos += part.length; return; }
             const s = document.createElement('span');
             s.className = 'w';
             s.textContent = part;
             h1.appendChild(s);
             words.push(s);
+            starts.push(pos);
+            pos += part.length;
         });
+
+        // keep the words hidden until the transcription starts
+        if (!reduceMotion.matches) h1.classList.add('is-live');
 
         let timers = [];
         let clock = 0;
+        let run = 0;   // bumps on every play, so callbacks from an older play are ignored
         const clear = () => { timers.forEach(clearTimeout); timers = []; clearInterval(clock); };
         const fmt = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
         const finish = (elapsed) => {
-            words.forEach(w => w.classList.remove('is-current', 'is-guess'));
+            clear();
+            words.forEach(w => { w.classList.add('is-heard'); w.classList.remove('is-current', 'is-guess'); });
             h1.classList.remove('is-live');
             speaker.classList.add('is-done');
             status.textContent = 'transcript';
             if (elapsed != null) timer.textContent = fmt(elapsed);
         };
 
-        const play = () => {
-            clear();
-            if (reduceMotion.matches) { words.forEach(w => w.classList.add('is-heard')); finish(); timer.textContent = ''; return; }
+        // light up word i (and everything before it), with a beat of "low confidence"
+        // on the previous word before it settles, like a real recogniser
+        let shown = -1;
+        const showWord = (i) => {
+            if (i <= shown) return;
+            for (let j = Math.max(0, shown); j < i; j++) words[j].classList.add('is-heard');
+            if (shown >= 0) {
+                const prev = words[shown];
+                prev.classList.remove('is-current');
+                prev.classList.add('is-guess');
+                timers.push(setTimeout(() => prev.classList.remove('is-guess'), 260));
+            }
+            words[i].classList.add('is-heard', 'is-current');
+            const len = words[i].textContent.replace(/[^\w']/g, '').length;
+            wave.speak(0.45 + Math.min(len, 9) * 0.05);
+            shown = i;
+        };
 
+        const begin = () => {
+            clear();
+            shown = -1;
             words.forEach(w => w.classList.remove('is-heard', 'is-current', 'is-guess'));
             h1.classList.add('is-live');
             speaker.classList.remove('is-done');
             status.textContent = 'speaking';
             timer.textContent = '0:00';
-
             const startedAt = performance.now();
             clock = setInterval(() => { timer.textContent = fmt(performance.now() - startedAt); }, 250);
+            return startedAt;
+        };
 
-            let at = 350;
-            words.forEach((word, i) => {
+        // timed caption, used on load and whenever a voice doesn't report word positions
+        const runTimed = (from, startedAt, id, delay = 350) => {
+            let at = delay;
+            for (let i = from; i < words.length; i++) {
+                const word = words[i];
                 const len = word.textContent.replace(/[^\w']/g, '').length;
-                timers.push(setTimeout(() => {
-                    if (i > 0) {
-                        const prev = words[i - 1];
-                        prev.classList.remove('is-current');
-                        // a beat of "low confidence" before the word settles, like a real recogniser
-                        prev.classList.add('is-guess');
-                        timers.push(setTimeout(() => prev.classList.remove('is-guess'), 260));
-                    }
-                    word.classList.add('is-heard', 'is-current');
-                    wave.speak(0.45 + Math.min(len, 9) * 0.05);
-                }, at));
+                timers.push(setTimeout(() => { if (id === run) showWord(i); }, at));
                 at += 150 + len * 24;
                 if (/[,]$/.test(word.textContent)) at += 260;
                 if (/[.!?]$/.test(word.textContent)) at += 520;
-            });
-            timers.push(setTimeout(() => { clearInterval(clock); finish(performance.now() - startedAt); }, at + 200));
+            }
+            timers.push(setTimeout(() => { if (id === run) finish(performance.now() - startedAt); }, at + 200));
         };
 
-        replayBtn?.addEventListener('click', play);
+        const pickVoice = () => {
+            const vs = synth ? synth.getVoices() : [];
+            const by = (lang) => vs.find(v => v.lang && v.lang.toLowerCase().replace('_', '-').startsWith(lang));
+            return by('en-in') || by('en-gb') || by('en-us') || by('en') || null;
+        };
+
+        const play = ({ withVoice = false } = {}) => {
+            const id = ++run;
+            synth?.cancel();
+            if (reduceMotion.matches) {
+                finish(); timer.textContent = '';
+                if (!(withVoice && synth)) return;
+                const u = new SpeechSynthesisUtterance(text);
+                const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; }
+                synth.speak(u);
+                return;
+            }
+
+            const startedAt = begin();
+            if (!(withVoice && synth)) { runTimed(0, startedAt, id); return; }
+
+            const u = new SpeechSynthesisUtterance(text);
+            const v = pickVoice();
+            if (v) { u.voice = v; u.lang = v.lang; }
+            u.rate = 0.98;
+            let started = false, boundary = false, timed = false;
+            const fallBack = () => { if (timed || id !== run) return; timed = true; runTimed(shown + 1, startedAt, id, 0); };
+            u.onstart = () => {
+                started = true;
+                timers.push(setTimeout(() => { if (!boundary) fallBack(); }, 700));
+            };
+            u.onboundary = (e) => {
+                if (id !== run || timed || (e.name && e.name !== 'word')) return;
+                boundary = true;
+                let i = 0;
+                starts.forEach((st, j) => { if (st <= e.charIndex) i = j; });
+                showWord(i);
+            };
+            u.onend = () => { if (id === run && !timed) finish(performance.now() - startedAt); };
+            u.onerror = () => { if (id === run && !boundary) fallBack(); };
+            synth.speak(u);
+            timers.push(setTimeout(() => { if (!started) fallBack(); }, 1200));
+        };
+
+        replayBtn?.addEventListener('click', () => play({ withVoice: true }));
         reduceMotion.addEventListener?.('change', () => { if (reduceMotion.matches) play(); });
 
-        const go = () => setTimeout(play, 250);
+        const go = () => setTimeout(play, reduceMotion.matches ? 0 : 1250);
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
     })();
 
-    /* ---------- project preview ---------- */
-    const projects = (() => {
-        const list = document.querySelector('[data-projects]');
-        const frame = document.querySelector('[data-preview]');
-        if (!list || !frame) return { show() {} };
-        const items = [...list.children];
-        const first = frame.querySelector('img');
+    /* ---------- hero: giant name and live-call card ---------- */
+    (() => {
+        const hero = document.querySelector('.hero-canvas');
+        const mega = document.querySelector('[data-mega]');
+        if (!hero || !mega) return;
 
-        const imgs = items.map((li, i) => {
-            if (i === 0) return first;
-            const img = document.createElement('img');
-            img.alt = '';
-            img.decoding = 'async';
-            frame.appendChild(img);
-            return img;
-        });
-
-        // load the other screenshots once the work section is getting close,
-        // so a hover never reveals an empty frame
-        new IntersectionObserver((entries, obs) => {
-            if (!entries[0].isIntersecting) return;
-            imgs.forEach((img, i) => { if (i > 0) img.src = items[i].dataset.image; });
-            obs.disconnect();
-        }, { rootMargin: '800px 0px' }).observe(frame);
-
-        // the frame takes the exact shape of the active screenshot, so each one fills it
-        // with no bars and nothing cropped (shapes come from each project's img width/height)
-        const ratios = items.map(li => {
-            const shot = li.querySelector('.project-shot');
-            return shot ? shot.width / shot.height : 2;
-        });
-
-        let active = 0;
-        const fitFrame = () => {
-            if (!frame.clientWidth) return;
-            frame.style.aspectRatio = 'auto';
-            const borders = frame.offsetHeight - frame.clientHeight;
-            frame.style.height = (frame.clientWidth / ratios[active] + borders) + 'px';
-        };
-        const frameSizer = new ResizeObserver(fitFrame);
-        frameSizer.observe(frame.parentElement);
-
-        const urlEl = document.querySelector('[data-preview-url]');
-        const setActive = (i) => {
-            if (i === active) return;
-            if (urlEl) urlEl.textContent = items[i].dataset.url || '';
-            const prev = imgs[active];
-            items[active].classList.remove('is-active');
-            items[i].classList.add('is-active');
-            imgs.forEach(img => img.classList.remove('is-leaving'));
-            prev.classList.remove('is-shown');
-            prev.classList.add('is-leaving');
-            imgs[i].classList.add('is-shown');
-            active = i;
-            fitFrame();
-        };
-
-        // Scrolling drives the preview: a project becomes active once its name has
-        // risen to 40% of the screen height, i.e. it sits in the middle or a little above.
-        const titles = items.map(li => li.querySelector('.project-title'));
-        const desktop = window.matchMedia('(min-width: 961px)');
-        let lastScroll = 0, ticking = false;
-
-        const pickFromScroll = () => {
-            ticking = false;
-            if (!desktop.matches) return;
-            const line = window.innerHeight * 0.4;
-            let pick = 0;
-            titles.forEach((t, i) => { if (t.getBoundingClientRect().top <= line) pick = i; });
-            setActive(pick);
-        };
-        window.addEventListener('scroll', () => {
-            lastScroll = performance.now();
-            if (!ticking) { ticking = true; requestAnimationFrame(pickFromScroll); }
-        }, { passive: true });
-
-        // Hover and keyboard still choose a project, but rows sliding under a mouse
-        // that isn't moving during a scroll don't count as hovering.
-        items.forEach((li, i) => {
-            li.addEventListener('pointermove', (e) => {
-                if (e.pointerType === 'mouse' && performance.now() - lastScroll < 250) return;
-                setActive(i);
+        // split the name into letters so they can rise in one after another
+        const words = [...mega.querySelectorAll('.mega-word')].map(word => ({
+            word, lines: [...word.querySelectorAll('.mega-line')],
+        }));
+        words.forEach(({ lines }) => { let n = 0; lines.forEach(line => {
+            const t = line.textContent;
+            line.textContent = '';
+            [...t].forEach(c => {
+                const ch = document.createElement('span');
+                ch.className = 'ch';
+                ch.textContent = c;
+                ch.style.setProperty('--d', n++);
+                line.appendChild(ch);
             });
-            li.addEventListener('focusin', () => setActive(i));
+        }); });
+
+        // fit each word to the canvas width: one line on wide screens, two on narrow ones.
+        // No word is set larger than the name, so the card sits at the same height in every scene.
+        const fit = () => {
+            const cs = getComputedStyle(hero);
+            const avail = hero.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+            const narrow = avail < 620;
+            hero.classList.toggle('is-narrow', narrow);
+            words.forEach(({ word }) => { word.style.fontSize = '100px'; });
+            const sizes = words.map(({ lines }) => {
+                const rects = lines.map(l => l.getBoundingClientRect());
+                const width = narrow
+                    ? Math.max(...lines.map(l => [...l.children].reduce((w, c) => w + c.getBoundingClientRect().width, 0))) + 10
+                    : Math.max(...rects.map(r => r.right)) - Math.min(...rects.map(r => r.left));
+                return Math.min(260, 100 * avail / width * 0.985);
+            });
+            words.forEach(({ word }, i) => {
+                word.style.fontSize = '';
+                hero.style.setProperty('--word-' + i, Math.min(sizes[0], sizes[i]).toFixed(1) + 'px');
+            });
+            hero.style.setProperty('--mega-size', sizes[0].toFixed(1) + 'px');
+        };
+        const megaSizer = new ResizeObserver(fit);
+        megaSizer.observe(hero);
+
+        const ready = () => requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('is-ready')));
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fit(); ready(); });
+        else { fit(); ready(); }
+        setTimeout(() => root.classList.add('is-ready'), 2500);   // never leave the hero hidden
+
+    })();
+
+    /* ---------- hero scenes ----------
+       A liquid blob trails the cursor over the hero and works as a window onto the next scene:
+       another colour, word, card and text. Pressing squeezes the blob; letting go floods the hero
+       with that scene, and the blob then shows the one after it.
+       The live hero takes a scene by its data-scene attribute. The window is a copy of the hero,
+       laid exactly on top, one scene ahead, and clipped to the blob's outline. */
+    (() => {
+        const hero = document.querySelector('.hero-canvas');
+        const btn = document.querySelector('[data-next]');
+        if (!hero) return;
+        const SCENES = ['Hiten Patel', 'AI agents', 'Fast APIs', 'ML models', 'Linked apps'];
+        const follow = window.matchMedia('(hover: hover) and (pointer: fine)');
+        const following = (i) => (i + 1) % SCENES.length;
+        let at = 0;
+
+        const say = document.createElement('p');      // tells screen readers which scene arrived
+        say.className = 'sr-only';
+        say.setAttribute('aria-live', 'polite');
+        hero.after(say);
+
+        /* the copy, made the first time it is needed */
+        let peek = null, peekWave = null;
+        const liveWave = hero.querySelector('[data-wave]');
+        const build = () => {
+            peek = document.createElement('div');
+            peek.className = 'canvas hero-peek';
+            peek.inert = true;
+            peek.setAttribute('aria-hidden', 'true');
+            [...hero.children].forEach(c => peek.appendChild(c.cloneNode(true)));
+            peek.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+            peekWave = peek.querySelector('[data-wave]');
+            hero.appendChild(peek);
+            // looping details run in step in both layers, so the handover can't be seen
+            hero.getAnimations?.({ subtree: true }).forEach(a => {
+                if (a.effect?.getTiming().iterations === Infinity) a.startTime = 0;
+            });
+        };
+        // the live caption may have moved on since the copy was made
+        const syncCaption = () => ['.speaker', '[data-transcript]'].forEach(sel => {
+            const from = hero.querySelector(sel), to = peek.querySelector(sel);
+            if (from && to) { to.className = from.className; to.innerHTML = from.innerHTML; }
         });
+        const mirrorWave = () => {
+            if (!liveWave || !peekWave || peek.dataset.scene !== '0') return;
+            if (peekWave.width !== liveWave.width || peekWave.height !== liveWave.height) {
+                peekWave.width = liveWave.width; peekWave.height = liveWave.height;
+            }
+            const c = peekWave.getContext('2d');
+            c.clearRect(0, 0, peekWave.width, peekWave.height);
+            if (liveWave.width) c.drawImage(liveWave, 0, 0);
+        };
+        const load = (i) => {
+            if (!peek) build();
+            peek.dataset.scene = i;
+            if (i === 0) { syncCaption(); mirrorWave(); }
+        };
+
+        /* the blob */
+        const POINTS = 14;
+        const blob = { x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0 };
+        // phones have no cursor, so there the blob drifts slowly around the big word by itself
+        const drift = { on: false, seen: false };
+        const mega = hero.querySelector('[data-mega]');
+        const driftTo = (t) => {
+            const top = mega.offsetTop, tall = mega.offsetHeight, wide = hero.clientWidth;
+            return [wide * (0.5 + 0.4 * Math.cos(t * 0.33)), top + tall * (0.42 + 0.34 * Math.sin(t * 0.51 + 0.6))];
+        };
+        const mouse = { x: 0, y: 0, inside: false, control: false, down: false };
+        let flood = null, holdUntil = 0, raf = 0, last = 0;
+
+        // a closed curve through points around (x, y), stretched along the direction it is moving in
+        const outline = (x, y, r, t, wobble, sx, sy) => {
+            const speed = Math.hypot(sx, sy);
+            const pull = Math.min(0.42, speed / 900);
+            const dir = Math.atan2(sy, sx), cos = Math.cos(dir), sin = Math.sin(dir);
+            const pts = [];
+            for (let i = 0; i < POINTS; i++) {
+                const a = i / POINTS * Math.PI * 2;
+                const n = Math.sin(a * 2 + t * 1.1) * 0.5 + Math.sin(a * 3 - t * 1.5 + 1.7) * 0.34 + Math.sin(a * 5 + t * 0.8 + 4) * 0.16;
+                const d = r * (1 + n * wobble);
+                const px = Math.cos(a) * d, py = Math.sin(a) * d;
+                const along = (px * cos + py * sin) * (1 + pull), across = (-px * sin + py * cos) * (1 - pull * 0.55);
+                pts.push([x + along * cos - across * sin, y + along * sin + across * cos]);
+            }
+            const f = (v) => v.toFixed(1);
+            let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
+            for (let i = 0; i < POINTS; i++) {
+                const p0 = pts[(i + POINTS - 1) % POINTS], p1 = pts[i], p2 = pts[(i + 1) % POINTS], p3 = pts[(i + 2) % POINTS];
+                d += `C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`;
+            }
+            return d + 'Z';
+        };
+        const clipTo = (d) => { peek.style.clipPath = `path("${d}")`; };
+
+        const arrive = (i) => {
+            at = i;
+            hero.dataset.scene = i;
+            say.textContent = 'Now showing: ' + SCENES[i];
+        };
+
+        const frame = (now) => {
+            const dt = Math.min(0.034, (now - last) / 1000 || 0.016);
+            last = now;
+            const box = hero.getBoundingClientRect();
+            const t = now / 1000;
+
+            if (flood) {
+                const p = clamp((now - flood.start) / flood.time);
+                const squeeze = p < 0.14 ? 1 - 0.3 * Math.sin(p / 0.14 * Math.PI / 2) : 0.7;
+                const q = clamp((p - 0.1) / 0.9);
+                const grow = q < 0.5 ? 8 * q ** 4 : 1 - (-2 * q + 2) ** 4 / 2;
+                const r = flood.from * squeeze + (flood.to - flood.from * squeeze) * grow;
+                clipTo(outline(flood.x, flood.y, r, t, 0.16 * (1 - grow) + 0.02, 0, 0));
+                mirrorWave();
+                if (p >= 1) {
+                    // the live hero changes underneath, then the copy steps away
+                    arrive(following(at));
+                    peek.style.clipPath = 'none';
+                    flood = null;
+                    holdUntil = now + 280;
+                }
+            } else if (holdUntil) {
+                mirrorWave();
+                if (now >= holdUntil) {
+                    holdUntil = 0;
+                    peek.classList.remove('is-on');
+                    const [bx, by] = drift.on ? driftTo(t) : [mouse.x - box.left, mouse.y - box.top];
+                    Object.assign(blob, { x: bx, y: by, vx: 0, vy: 0, r: 0, vr: 0 });
+                    load(following(at));
+                }
+            } else {
+                const [mx, my] = drift.on ? driftTo(t) : [mouse.x - box.left, mouse.y - box.top];
+                const over = drift.on ? drift.seen : mouse.inside && mx >= 0 && my >= 0 && mx <= box.width && my <= box.height;
+                const full = drift.on ? clamp(box.width * 0.13, 44, 84) : clamp(box.width * 0.105, 70, 190);
+                const want = !over || (mouse.control && !drift.on) ? 0 : mouse.down ? full * 0.58 : full;
+                if (over) {
+                    blob.vx += ((mx - blob.x) * 70 - blob.vx * 13) * dt;
+                    blob.vy += ((my - blob.y) * 70 - blob.vy * 13) * dt;
+                    blob.x += blob.vx * dt; blob.y += blob.vy * dt;
+                } else { blob.vx *= 0.9; blob.vy *= 0.9; }
+                blob.vr += ((want - blob.r) * 120 - blob.vr * 17) * dt;
+                blob.r = Math.max(0, blob.r + blob.vr * dt);
+                if (want === 0 && blob.r < 1.5) {
+                    blob.r = 0;
+                    peek.classList.remove('is-on');
+                    raf = 0;
+                    return;
+                }
+                peek.classList.add('is-on');
+                clipTo(outline(blob.x, blob.y, blob.r, t, 0.17, blob.vx, blob.vy));
+                mirrorWave();
+            }
+            raf = requestAnimationFrame(frame);
+        };
+        const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+
+        const next = (clientX, clientY) => {
+            if (flood || holdUntil) return;
+            if (reduceMotion.matches) { arrive(following(at)); return; }
+            load(following(at));
+            const box = hero.getBoundingClientRect();
+            const seen = blob.r > 8;
+            const x = seen ? blob.x : clientX - box.left, y = seen ? blob.y : clientY - box.top;
+            flood = {
+                x, y, start: performance.now(), time: 900,
+                from: Math.max(blob.r, 6),
+                to: Math.hypot(Math.max(x, box.width - x), Math.max(y, box.height - y)) * 1.06,
+            };
+            peek.classList.add('is-on');
+            wake();
+        };
+
+        if (!follow.matches && !reduceMotion.matches && mega) {
+            const begin = () => {
+                if (drift.on || !drift.seen || reduceMotion.matches) return;
+                drift.on = true;
+                load(following(at));
+                const [x, y] = driftTo(performance.now() / 1000);
+                Object.assign(blob, { x, y });
+                wake();
+            };
+            let intro = true;
+            setTimeout(() => { intro = false; begin(); }, 4200);      // after the name and the card have arrived
+            new IntersectionObserver(([entry]) => {
+                drift.seen = entry.isIntersecting;
+                if (drift.on && drift.seen) wake(); else if (!intro) begin();
+            }).observe(mega);
+        }
+
+        // the blob draws back from links, buttons, the waveform and the paragraph, so they stay readable
+        const isControl = (el) => !!el.closest?.('a, button, .wave');
+        hero.addEventListener('pointermove', (e) => {
+            if (e.pointerType === 'touch' || !follow.matches || reduceMotion.matches) return;
+            mouse.x = e.clientX; mouse.y = e.clientY;
+            mouse.control = isControl(e.target) || !!e.target.closest?.('.hero-sub');
+            if (!mouse.inside || !raf) {
+                mouse.inside = true;
+                if (!flood && !holdUntil && blob.r === 0) {
+                    const box = hero.getBoundingClientRect();
+                    Object.assign(blob, { x: e.clientX - box.left, y: e.clientY - box.top, vx: 0, vy: 0, vr: 0 });
+                    load(following(at));
+                }
+            }
+            if (!mouse.control || raf) wake();
+        });
+        hero.addEventListener('pointerleave', () => { mouse.inside = false; mouse.down = false; });
+        hero.addEventListener('pointerdown', (e) => { mouse.down = e.button === 0; });
+        window.addEventListener('pointerup', () => { mouse.down = false; });
+        window.addEventListener('pointercancel', () => { mouse.down = false; });
+
+        hero.addEventListener('click', (e) => {
+            if (isControl(e.target)) return;
+            if (window.getSelection && String(window.getSelection()).length) return;   // the visitor is selecting text
+            next(e.clientX, e.clientY);
+        });
+        btn?.addEventListener('click', () => {
+            const r = btn.getBoundingClientRect();
+            next(r.left + 20, r.top + r.height / 2);
+        });
+    })();
+
+    /* ---------- project cards ----------
+       On wide screens the cards stick and stack: each new card slides over the last, which
+       shrinks and dims. Every card's browser window rises and settles straight as the card
+       arrives. A soft light follows the cursor along the card's edge and over the window. */
+    const projects = (() => {
+        const wrap = document.querySelector('[data-projects]');
+        if (!wrap) return { show() {} };
+        const cards = [...wrap.querySelectorAll('.pcard')];
+        const wins = cards.map(c => c.querySelector('.pwin'));
+        const wide = window.matchMedia('(min-width: 961px)');
+        // Stack only on wide screens where every card fits below its resting place; a taller card
+        // would stick with its buttons off screen, so short windows get an ordinary list instead.
+        const stacked = { matches: false };
+        const checkStack = () => {
+            const was = stacked.matches;
+            wrap.classList.remove('is-stacking');
+            stacked.matches = wide.matches && !reduceMotion.matches &&
+                cards.every((c, i) => c.offsetHeight <= window.innerHeight - (92 + i * 14) - 12);
+            wrap.classList.toggle('is-stacking', stacked.matches);
+            if (!stacked.matches && was) cards.forEach(c => { c.style.removeProperty('--shrink'); c.style.removeProperty('--dim'); });
+        };
+        checkStack();
+        const stickTop = (i) => (stacked.matches ? 92 + i * 14 : window.innerHeight * 0.22);
+        let queued = false;
+
+        const draw = () => {
+            queued = false;
+            const vh = window.innerHeight;
+            const still = reduceMotion.matches;
+            cards.forEach((card, i) => {
+                const r = card.getBoundingClientRect();
+                if (r.bottom < -200 || r.top > vh + 200) return;
+
+                // how far the card has travelled from the bottom of the screen to its resting place
+                const top = stickTop(i);
+                const p = clamp(1 - (r.top - top) / Math.max(1, vh - top));
+                const e = still ? 1 : 1 - Math.pow(1 - p, 3);
+
+                // how much of it the next card already covers
+                let q = 0;
+                if (stacked.matches && !still && cards[i + 1]) {
+                    const next = cards[i + 1].getBoundingClientRect();
+                    q = clamp((r.bottom - next.top) / Math.max(1, r.height - 14));
+                }
+                card.style.setProperty('--shrink', (1 - q * 0.06).toFixed(4));
+                card.style.setProperty('--dim', (q * 0.6).toFixed(3));
+
+                wins[i].style.setProperty('--sc', (0.92 + 0.08 * e).toFixed(4));
+                wins[i].style.setProperty('--ty', ((1 - e) * 44).toFixed(1) + 'px');
+            });
+        };
+        const request = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+        const stackSizer = new ResizeObserver(() => { checkStack(); request(); });
+        stackSizer.observe(wrap);
+
+        window.addEventListener('scroll', request, { passive: true });
+        window.addEventListener('resize', () => { checkStack(); request(); });
+        reduceMotion.addEventListener?.('change', () => { checkStack(); request(); });
+        cards.forEach((card, i) => {
+            card.addEventListener('pointermove', (e) => {
+                if (e.pointerType !== 'mouse') return;
+                const c = card.getBoundingClientRect(), w = wins[i].getBoundingClientRect();
+                card.style.setProperty('--mx', (e.clientX - c.left).toFixed(0) + 'px');
+                card.style.setProperty('--my', (e.clientY - c.top).toFixed(0) + 'px');
+                wins[i].style.setProperty('--gx', (e.clientX - w.left).toFixed(0) + 'px');
+                wins[i].style.setProperty('--gy', (e.clientY - w.top).toFixed(0) + 'px');
+            });
+        });
+        request();
 
         return {
-            // bring one project into view and make it the active one (used by Ask this site)
-            show(i) {
-                const title = titles[i];
-                if (!title) return;
-                const offset = desktop.matches ? window.innerHeight * 0.3 : 90;
-                const top = title.getBoundingClientRect().top + window.scrollY - offset;
-                window.scrollTo({ top, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
-                setActive(i);
+            // scroll so one project's card is in its resting place (used by Ask this site)
+            show(id) {
+                const i = cards.findIndex(c => c.dataset.project === id);
+                if (i < 0) return;
+                // sticky cards report where they are stuck, so add up the natural layout instead
+                const gap = parseFloat(getComputedStyle(wrap).rowGap) || 0;
+                let y = wrap.getBoundingClientRect().top + window.scrollY;
+                for (let j = 0; j < i; j++) y += cards[j].offsetHeight + gap;
+                smooth.to(y - (stacked.matches ? 92 + i * 14 : 88));
             }
         };
+    })();
+
+    /* ---------- section motion ----------
+       Headings rise word by word from behind a clean edge, once. The About lead lights up as it
+       is scrolled, like a caption. Light panels open to full width, the experience line draws
+       itself and the photo eases out of a slight zoom. All of it is skipped with reduced motion,
+       and without this script everything is simply visible. */
+    (() => {
+        const splitWords = (el, wrapWord) => {
+            const parts = el.textContent.trim().split(/\s+/);
+            el.textContent = '';
+            return parts.map((word, i) => {
+                if (i) el.appendChild(document.createTextNode(' '));
+                const { outer, inner } = wrapWord(word, i);
+                el.appendChild(outer);
+                return inner;
+            });
+        };
+        const span = (cls, text) => {
+            const s = document.createElement('span');
+            s.className = cls;
+            if (text != null) s.textContent = text;
+            return s;
+        };
+
+        // headings
+        const headings = document.querySelectorAll('.work-head h2, .exp-side h2, .section-head h2, .about-copy h2, .contact-copy h2, .pcard h3, .footer-name');
+        const seen = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting && entry.boundingClientRect.top > 0) return;
+                entry.target.classList.add('is-in');
+                seen.unobserve(entry.target);
+            });
+        }, { rootMargin: window.innerWidth <= 720 ? '0px 0px -3% 0px' : '0px 0px -10% 0px' });
+        headings.forEach(h => {
+            splitWords(h, (word, i) => {
+                const outer = span('rw'), inner = span('ri', word);
+                inner.style.setProperty('--n', i);
+                outer.appendChild(inner);
+                return { outer, inner };
+            });
+            h.classList.add('rise');
+            seen.observe(h);
+        });
+
+        // everything tied to the scroll position shares one frame
+        const lead = document.querySelector('.about-copy .lead');
+        const leadWords = lead ? splitWords(lead, (word) => { const s = span('lw', word); return { outer: s, inner: s }; }) : [];
+        const roles = document.querySelector('.roles');
+        const roleItems = roles ? [...roles.querySelectorAll('.role')] : [];
+        const photo = document.querySelector('.about-photo');
+        const panels = [...document.querySelectorAll('.section-canvas > .canvas')];
+
+        let queued = false;
+        const draw = () => {
+            queued = false;
+            const vh = window.innerHeight;
+            const still = reduceMotion.matches;
+
+            // read first, then write
+            const leadBox = lead?.getBoundingClientRect();
+            const rolesBox = roles?.getBoundingClientRect();
+            const roleTops = roleItems.map(r => r.getBoundingClientRect().top);
+            const photoBox = photo?.getBoundingClientRect();
+            const panelTops = panels.map(p => p.getBoundingClientRect().top);
+
+            if (leadBox) {
+                const p = still ? 1 : clamp((vh * 0.88 - leadBox.top) / (vh * 0.34 + leadBox.height * 0.5));
+                const lit = p * (leadWords.length + 5);
+                leadWords.forEach((w, i) => { w.style.opacity = (0.22 + 0.78 * clamp((lit - i) / 5)).toFixed(2); });
+            }
+            if (rolesBox) {
+                const p = still ? 1 : clamp((vh * 0.72 - rolesBox.top) / Math.max(1, rolesBox.height));
+                roles.style.setProperty('--grow', p.toFixed(4));
+                roleItems.forEach((r, i) => r.classList.toggle('is-reached', still || roleTops[i] < vh * 0.72));
+            }
+            if (photoBox) {
+                const p = still ? 1 : clamp((vh - photoBox.top) / (vh * 0.9));
+                photo.style.setProperty('--zoom', (1.14 - 0.14 * p).toFixed(4));
+            }
+            panels.forEach((el, i) => {
+                const p = still ? 1 : clamp((vh - panelTops[i]) / (vh * 0.62));
+                const e = 1 - Math.pow(1 - p, 2);
+                el.style.clipPath = e >= 0.999 ? '' : `inset(0 ${((1 - e) * 7).toFixed(2)}% round ${(32 + (1 - e) * 28).toFixed(0)}px)`;
+            });
+        };
+        const request = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+        window.addEventListener('scroll', request, { passive: true });
+        window.addEventListener('resize', request);
+        reduceMotion.addEventListener?.('change', request);
+        request();
     })();
 
     /* ---------- Ask this site ----------
@@ -368,9 +860,7 @@
         const SAY_EMAIL = 'h p zero four zero nine one two at gmail dot com';
         const goTo = (id) => {
             const el = document.getElementById(id);
-            if (!el) return;
-            const top = el.getBoundingClientRect().top + window.scrollY - 76;
-            window.scrollTo({ top, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+            if (el) smooth.to(el);
         };
         const L = {
             email: { label: 'Email Hiten', href: 'mailto:' + EMAIL, note: EMAIL },
@@ -380,7 +870,7 @@
             github: { label: 'GitHub', href: 'https://github.com/hitten04', external: true },
             linkedin: { label: 'LinkedIn', href: 'https://www.linkedin.com/in/hitenpatel2004', external: true },
         };
-        const PROJECT_CHIPS = ['Bizfusion.ai', 'AgriNova', 'IntelliDocs', 'Virtual Audio Guide', 'VisionTap'];
+        const PROJECT_CHIPS = ['Bizfusion.ai', 'WellGenz', 'AgriNova', 'IntelliDocs', 'Virtual Audio Guide', 'VisionTap'];
         const DEFAULT_CHIPS = ['What does Hiten build?', 'Show me his projects', "What's his experience?", 'How can I contact him?', 'Open his resume'];
 
         // weight lets a project's own name beat the general "projects" answer
@@ -390,28 +880,32 @@
               say: `Hiten is available for custom software, AI agents, AI development and integrations. The quickest way to start is an email to ${SAY_EMAIL}.`,
               links: [L.email, L.form], run: () => goTo('contact') },
             { keys: ['projects', 'project', 'portfolio', 'built', 'made', 'examples', 'work'],
-              text: 'Here are five of his projects: Bizfusion.ai, AgriNova, IntelliDocs, Virtual Audio Guide and VisionTap. Ask about any of them by name.',
+              text: 'Here are six of his projects: Bizfusion.ai, WellGenz, AgriNova, IntelliDocs, Virtual Audio Guide and VisionTap. Ask about any of them by name.',
               chips: PROJECT_CHIPS, run: () => goTo('work') },
             { weight: 3, keys: ['bizfusion', 'biz fusion', 'business fusion', 'bisfusion', 'receptionist'],
               text: 'Bizfusion.ai gives businesses an AI receptionist on the phone and in chat. Hiten built its multi-tenant FastAPI services, the admin panel and real-time voice flows with Twilio, OpenAI and Azure.',
-              links: [{ label: 'Visit bizfusion.ai', href: 'https://bizfusion.ai/', external: true }], run: () => projects.show(0) },
+              links: [{ label: 'Visit bizfusion.ai', href: 'https://bizfusion.ai/', external: true }], run: () => projects.show('bizfusion') },
+            { weight: 3, keys: ['wellgenz', 'well genz', 'wellgens', 'well gens', 'wellgen', 'well jens', 'recruitment', 'recruiting', 'hiring', 'hr software', 'applicant tracking', 'ats', 'resume parsing'],
+              text: 'WellGenz is hiring software that takes a role from first resume to final offer, with branded career pages, AI resume parsing and match scores, and interview and offer emails. Hiten built its public website in Next.js and TypeScript.',
+              say: 'WellGenz is hiring software that takes a role from first resume to final offer, with branded career pages, AI resume parsing and match scores, and interview and offer emails. Hiten built its public website in Next JS and TypeScript.',
+              links: [{ label: 'Visit wellgenz.com', href: 'https://wellgenz.com/', external: true }, { label: 'View code', href: 'https://github.com/hitten04/wellgenz', external: true }], run: () => projects.show('wellgenz') },
             { weight: 3, keys: ['agrinova', 'agri nova', 'agree nova', 'agro nova', 'agriculture', 'crop', 'crops', 'farm', 'farmer', 'farmers', 'farming'],
               text: 'AgriNova tells farmers which crops suit their land. A Random Forest model reads more than ten soil and weather readings and ranks the six best crops, with over 90 percent accuracy.',
-              links: [{ label: 'Visit agrinova.me', href: 'https://agrinova.me/', external: true }, { label: 'View code', href: 'https://github.com/hitten04/AgriNova', external: true }], run: () => projects.show(1) },
+              links: [{ label: 'Visit agrinova.me', href: 'https://agrinova.me/', external: true }, { label: 'View code', href: 'https://github.com/hitten04/AgriNova', external: true }], run: () => projects.show('agrinova') },
             { weight: 3, keys: ['intellidocs', 'intelli docs', 'intellidoc', 'intelligent docs', 'intel docs', 'pdf', 'pdfs', 'document', 'documents', 'docs'],
               text: 'IntelliDocs lets you upload a PDF, Word or text file and ask it questions. Documents are stored in ChromaDB and Groq-hosted language models write the answers.',
-              links: [{ label: 'Try IntelliDocs', href: 'https://intellidocs1.streamlit.app/', external: true }, { label: 'View code', href: 'https://github.com/hitten04/IntelliDocs', external: true }], run: () => projects.show(2) },
+              links: [{ label: 'Try IntelliDocs', href: 'https://intellidocs1.streamlit.app/', external: true }, { label: 'View code', href: 'https://github.com/hitten04/IntelliDocs', external: true }], run: () => projects.show('intellidocs') },
             { weight: 3, keys: ['audio guide', 'virtual audio', 'virtual guide', 'tour', 'tours', 'audio'],
               text: 'Virtual Audio Guide offers audio tours of places you visit. Hiten built its Django REST APIs and designed the PostgreSQL schema behind the React front end.',
-              links: [{ label: 'View code', href: 'https://github.com/hitten04/VirtualAudioGuide', external: true }], run: () => projects.show(3) },
+              links: [{ label: 'View code', href: 'https://github.com/hitten04/VirtualAudioGuide', external: true }], run: () => projects.show('audioguide') },
             { weight: 3, keys: ['visiontap', 'vision tap', 'vision tab', 'game', 'games', 'hand tracking', 'opencv', 'open cv', 'mediapipe', 'media pipe', 'webcam', 'camera'],
               text: 'VisionTap is a webcam game. Circles appear on screen and you tap them with your finger in the air, tracked by MediaPipe, as the levels speed up.',
-              links: [{ label: 'View code', href: 'https://github.com/hitten04/VisionTap-Circles-game-using-Opencv', external: true }], run: () => projects.show(4) },
+              links: [{ label: 'View code', href: 'https://github.com/hitten04/VisionTap-Circles-game-using-Opencv', external: true }], run: () => projects.show('visiontap') },
             { keys: ['experience', 'job', 'jobs', 'company', 'enterprise', 'analytic', 'analytics', 'intern', 'internship', 'role', 'currently', 'employed', 'career', 'work at', 'works at'],
               text: 'Hiten works as a junior Python and AI developer at Enterprise Analytic. Before that he interned there, building FastAPI backends and voice and chat agents for an AI booking system.',
               run: () => goTo('experience') },
             { keys: ['skills', 'skill', 'tech', 'technology', 'technologies', 'stack', 'languages', 'language', 'python', 'fastapi', 'django', 'react', 'tools', 'framework', 'frameworks', 'know'],
-              text: 'His main tools are Python, FastAPI and Django, with React on the front end, PostgreSQL and MySQL for data, and Twilio, OpenAI and n8n agents for AI work.',
+              text: 'His main tools are Python, FastAPI and Django, with React and Next.js on the front end, PostgreSQL and MySQL for data, and Twilio, OpenAI, ElevenLabs and n8n agents for AI work.',
               run: () => goTo('skills') },
             { keys: ['education', 'degree', 'college', 'university', 'study', 'studied', 'cgpa', 'gpa', 'graduate', 'graduated', 'graduation', 'engineering', 'bachelor', 'bachelors'],
               text: 'Hiten completed a B.E. in Computer Science Engineering at Lok Jagruti University in July 2026, with a CGPA of 7.81.',
@@ -439,7 +933,7 @@
             { weight: 2, keys: ['light mode', 'light theme', 'light', 'bright'],
               text: 'Switched to light mode.', run: () => setTheme('light') },
             { weight: 2, keys: ['intro', 'replay', 'start over', 'from the top'],
-              text: 'Playing the intro again.', run: () => { window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' }); setTimeout(() => document.querySelector('[data-replay]')?.click(), 500); } },
+              text: 'Playing the intro again.', run: () => { smooth.to(0); setTimeout(() => document.querySelector('[data-replay]')?.click(), 900); } },
             { keys: ['hi', 'hello', 'hey', 'namaste', 'good morning', 'good evening', 'good afternoon'],
               text: "Hi! Ask me about Hiten's work, his skills, or how to get in touch." },
             { keys: ['help', 'what can i ask', 'what can you do', 'how does this work', 'options'],
@@ -717,9 +1211,36 @@
         });
 
         /* open and close */
-        let opener = null, heroVisible = true, footerVisible = false, closeTimer = 0;
-        const updateFab = () => { if (fab) fab.hidden = heroVisible || footerVisible || !panel.hidden; };
+        let opener = null, footerVisible = false, closeTimer = 0;
+        // The floating button shows from the first screen. If the full "Ask this site" pill
+        // would sit on top of the hero buttons (short screens), it shrinks to a mic circle
+        // until those buttons scroll away.
+        const heroActions = document.querySelector('.hero-actions');
+        let fabFullWidth = 0;
+        const fitFab = () => {
+            if (!fab || fab.hidden) return;
+            // full pill width = padding 16 + icon 20 + gap 8 + label + padding 20,
+            // worked out from the label so a running transition can't skew it
+            if (!fabFullWidth) fabFullWidth = 64 + (fab.querySelector('span')?.scrollWidth || 100);
+            const narrow = window.matchMedia('(max-width: 720px)').matches;   // phones always use the circle
+            let collide = false;
+            if (heroActions && !narrow) {
+                const r = heroActions.getBoundingClientRect();
+                const right = window.innerWidth - 20, bottom = window.innerHeight - 20;
+                const left = right - fabFullWidth, top = bottom - fab.offsetHeight;
+                collide = r.right + 12 > left && r.left < right && r.bottom + 12 > top && r.top < bottom;
+            }
+            fab.classList.toggle('is-compact', collide);
+        };
+        const updateFab = () => {
+            if (!fab) return;
+            fab.hidden = footerVisible || !panel.hidden;
+            fitFab();
+        };
         const isOpen = () => !panel.hidden;
+        const coarse = window.matchMedia('(pointer: coarse)');
+        const title = panel.querySelector('.ask-title');
+        title?.setAttribute('tabindex', '-1');
         const open = ({ listen = false } = {}) => {
             clearTimeout(closeTimer);
             if (!isOpen()) {
@@ -730,6 +1251,8 @@
                 updateFab();
             }
             if (listen && SR && !micBtn.hidden) startListening();
+            // on phones, focusing the field would throw the keyboard over the suggestions
+            else if (coarse.matches && title) title.focus({ preventScroll: true });
             else input.focus({ preventScroll: true });
         };
         const close = () => {
@@ -739,9 +1262,13 @@
             finishCaption();
             clearTimeout(actionTimer);
             panel.classList.remove('is-open');
-            closeTimer = setTimeout(() => { panel.hidden = true; updateFab(); }, reduceMotion.matches ? 0 : 320);
-            if (opener && opener.isConnected && !opener.hidden) opener.focus({ preventScroll: true });
-            else document.querySelector('[data-ask-open]')?.focus({ preventScroll: true });
+            // the floating button is hidden while the panel is open, so return focus once it is back
+            closeTimer = setTimeout(() => {
+                panel.hidden = true;
+                updateFab();
+                const back = (opener && opener.isConnected && !opener.hidden) ? opener : (fab && !fab.hidden ? fab : null);
+                back?.focus({ preventScroll: true });
+            }, reduceMotion.matches ? 0 : 320);
         };
         openers.forEach(b => b.addEventListener('click', () => open({ listen: b.hasAttribute('data-ask-listen') })));
         closeBtn.addEventListener('click', close);
@@ -752,10 +1279,25 @@
             if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); open(); }
         });
 
-        const hero = document.querySelector('.hero');
-        if (hero && fab) {
-            new IntersectionObserver(([entry]) => { heroVisible = entry.isIntersecting; updateFab(); }, { rootMargin: '-120px 0px 0px 0px' }).observe(hero);
-        }
+        let fabTick = false;
+        let lastY = window.scrollY;
+        const phone = window.matchMedia('(max-width: 720px)');
+        const stepAside = () => {
+            const y = window.scrollY, moved = y - lastY;
+            if (!fab || !phone.matches || y < 80) { fab?.classList.remove('is-away'); lastY = y; return; }
+            if (Math.abs(moved) < 8) return;
+            fab.classList.toggle('is-away', moved > 0);
+            lastY = y;
+        };
+        const onFabScroll = () => {
+            if (fabTick) return;
+            fabTick = true;
+            requestAnimationFrame(() => { fabTick = false; fitFab(); stepAside(); });
+        };
+        window.addEventListener('scroll', onFabScroll, { passive: true });
+        window.addEventListener('resize', () => { fabFullWidth = 0; onFabScroll(); });
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fabFullWidth = 0; fitFab(); });
+        updateFab();
         // the footer has its own contact links, and the button would cover "Back to top"
         const footer = document.querySelector('.site-footer');
         if (footer && fab) {

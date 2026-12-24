@@ -4,18 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hiten Patel | Python and AI Developer</title>
-    <meta name="description" content="Hiten Patel is a Python and AI developer in Ahmedabad building voice and chat agents, FastAPI backends and machine learning tools.">
+    <meta name="description" content="Hiten Patel is a Python and AI developer in Ahmedabad building custom software, AI voice and chat agents, FastAPI backends and machine learning tools.">
     <meta property="og:title" content="Hiten Patel | Python and AI Developer">
     <meta property="og:description" content="Custom software, AI agents and AI integrations, built by Hiten Patel.">
     <meta property="og:image" content="images/web/hiten-portrait.webp">
-    <meta name="theme-color" content="#ECEEE7" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#15171B" media="(prefers-color-scheme: dark)">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232638F0'/%3E%3Cg fill='%23fff'%3E%3Crect x='6' y='13' width='3' height='6' rx='1.5'/%3E%3Crect x='11' y='8' width='3' height='16' rx='1.5'/%3E%3Crect x='16' y='11' width='3' height='10' rx='1.5'/%3E%3Crect x='21' y='6' width='3' height='20' rx='1.5'/%3E%3C/g%3E%3C/svg%3E">
+    <meta name="theme-color" content="#0C0C0E">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234B4DED'/%3E%3Cg fill='%23fff'%3E%3Crect x='6' y='13' width='3' height='6' rx='1.5'/%3E%3Crect x='11' y='8' width='3' height='16' rx='1.5'/%3E%3Crect x='16' y='11' width='3' height='10' rx='1.5'/%3E%3Crect x='21' y='6' width='3' height='20' rx='1.5'/%3E%3C/g%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,700;1,400&family=Familjen+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
     <script>
+        document.documentElement.classList.add('js');
+        setTimeout(function () { document.documentElement.classList.add('is-ready'); }, 4000);   // show the hero even if script.js fails
         try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
     </script>
 </head>
@@ -23,10 +24,8 @@
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="site-header" id="top">
-        <div class="wrap header-inner">
-            <a href="#top" class="wordmark" aria-label="Hiten Patel, back to top">
-                Hiten Patel
-            </a>
+        <div class="header-inner">
+            <a href="#top" class="wordmark" aria-label="Hiten Patel, back to top">Hiten Patel</a>
 
             <nav class="site-nav" id="site-nav" aria-label="Main">
                 <a href="#work">Work</a>
@@ -34,7 +33,7 @@
                 <a href="#skills">Skills</a>
                 <a href="#about">About</a>
                 <a href="#contact">Contact</a>
-                <a href="images/hitenCV.pdf" class="nav-resume" target="_blank" rel="noopener">Resume (PDF)</a>
+                <a href="images/hitenCV.pdf" target="_blank" rel="noopener">Resume</a>
             </nav>
 
             <div class="header-actions">
@@ -42,135 +41,264 @@
                     <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M1.5 12h3M19.5 12h3M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
                     <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
                 </button>
-                <a class="btn btn-small" href="images/hitenCV.pdf" target="_blank" rel="noopener">Resume</a>
+                <a class="btn btn-primary btn-small header-cta" href="#contact">Start a project</a>
                 <button class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="l1" d="M3 7h18"/><path class="l2" d="M3 12h18"/><path class="l3" d="M3 17h18"/></svg>
                 </button>
             </div>
         </div>
     </header>
 
     <main id="main">
-        <!-- Hero: the intro transcribes itself like a live caption -->
+        <!-- Hero: giant name on a light canvas, with the intro transcribing itself in a live-call card -->
         <section class="hero" aria-labelledby="hero-title">
-            <div class="wrap hero-grid">
-                <div class="hero-copy">
-                    <div class="speaker">
-                        <span class="speaker-dot" aria-hidden="true"></span>
-                        <span class="speaker-name" aria-hidden="true">Hiten Patel</span>
-                        <span class="speaker-status" data-status aria-hidden="true">speaking</span>
-                        <span class="speaker-time" data-timer aria-hidden="true">0:00</span>
-                        <button class="replay" type="button" data-replay>Replay intro</button>
+            <div class="canvas hero-canvas" data-scene="0">
+                <!-- for keyboards only: hidden until it has focus; everyone else clicks or taps the hero -->
+                <button class="next-btn" type="button" data-next>Next scene</button>
+
+                <!-- The hero has five scenes. data-scene on .hero-canvas picks the one that shows; script.js
+                     draws the next scene in a second layer, seen through the blob that follows the cursor. -->
+                <div class="mega" data-mega aria-hidden="true">
+                    <div class="mega-word" data-for="0"><span class="mega-line">Hiten</span> <span class="mega-line">Patel</span></div>
+                    <div class="mega-word" data-for="1"><span class="mega-line">AI</span> <span class="mega-line">Agents</span></div>
+                    <div class="mega-word" data-for="2"><span class="mega-line">Fast</span> <span class="mega-line">APIs</span></div>
+                    <div class="mega-word" data-for="3"><span class="mega-line">ML</span> <span class="mega-line">Models</span></div>
+                    <div class="mega-word" data-for="4"><span class="mega-line">Linked</span> <span class="mega-line">Apps</span></div>
+                </div>
+
+                <div class="hero-stage">
+                    <div class="call-card" data-call-card data-for="0">
+                        <div class="call-bar">
+                            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                            <span class="call-title">Live caption</span>
+                            <span class="call-tag">AI voice agent</span>
+                        </div>
+                        <div class="call-body">
+                            <div class="speaker">
+                                <img class="speaker-avatar" src="images/web/hiten-portrait.webp" width="900" height="933" alt="" fetchpriority="high">
+                                <span class="speaker-dot" aria-hidden="true"></span>
+                                <span class="speaker-name" aria-hidden="true">Hiten Patel</span>
+                                <span class="speaker-status" data-status aria-hidden="true">speaking</span>
+                                <span class="speaker-time" data-timer aria-hidden="true">0:00</span>
+                                <button class="replay" type="button" data-replay><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>Replay intro</button>
+                            </div>
+                            <h1 class="transcript" id="hero-title" data-transcript>Hi, I'm Hiten. I build custom software, AI agents and the integrations that put AI to work.</h1>
+                            <canvas class="wave" data-wave aria-hidden="true" title="Move your cursor over the waveform"></canvas>
+                        </div>
                     </div>
 
-                    <h1 class="transcript" id="hero-title" data-transcript>Hi, I'm Hiten. I build custom software, AI agents and the integrations that put AI to work.</h1>
-                </div>
+                    <div class="call-card" data-for="1">
+                        <div class="call-bar">
+                            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                            <span class="call-title">Agent run</span>
+                            <span class="call-tag">Example</span>
+                        </div>
+                        <div class="call-body demo">
+                            <p class="demo-lead">&ldquo;Move my 3 pm call to Friday and let the client know.&rdquo;</p>
+                            <ol class="steps">
+                                <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg><span>Read the request</span><em>1 task, 1 message</em></li>
+                                <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg><span>Checked the calendar</span><em>Friday, 3 pm is free</em></li>
+                                <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg><span>Moved the call</span><em>Friday, 3 pm</em></li>
+                                <li class="is-working"><i aria-hidden="true"></i><span>Emailing the client</span><em>Waiting for your OK</em></li>
+                            </ol>
+                        </div>
+                    </div>
 
-                <figure class="hero-portrait">
-                    <img src="images/web/hiten-portrait.webp" width="900" height="933" alt="Hiten Patel in a navy suit, smiling" fetchpriority="high">
-                    <figcaption>Available for custom software and AI projects</figcaption>
-                </figure>
-            </div>
+                    <div class="call-card" data-for="2">
+                        <div class="call-bar">
+                            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                            <span class="call-title">Live requests</span>
+                            <span class="call-tag">Example</span>
+                        </div>
+                        <div class="call-body demo">
+                            <p class="demo-lead">One backend, every request answered.</p>
+                            <ul class="reqs">
+                                <li><b>POST</b><span>/bookings</span><i style="--w:38%"></i><em>201</em></li>
+                                <li><b>GET</b><span>/customers/214</span><i style="--w:16%"></i><em>200</em></li>
+                                <li><b>POST</b><span>/invoices</span><i style="--w:54%"></i><em>201</em></li>
+                                <li class="is-open"><b>WS</b><span>/calls/live</span><i style="--w:100%"></i><em>open</em></li>
+                            </ul>
+                        </div>
+                    </div>
 
-            <div class="wave-wrap">
-                <canvas class="wave" data-wave aria-hidden="true" title="Move your cursor over the waveform"></canvas>
-            </div>
+                    <div class="call-card" data-for="3">
+                        <div class="call-bar">
+                            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                            <span class="call-title">Message classifier</span>
+                            <span class="call-tag">Example</span>
+                        </div>
+                        <div class="call-body demo">
+                            <p class="demo-lead">&ldquo;I was charged twice this month, please fix it.&rdquo;</p>
+                            <ul class="probs">
+                                <li><span>Billing</span><i style="--w:94%"></i><em>94%</em></li>
+                                <li><span>Account</span><i style="--w:4%"></i><em>4%</em></li>
+                                <li><span>Delivery</span><i style="--w:2%"></i><em>2%</em></li>
+                            </ul>
+                            <p class="demo-note">Goes to the billing team, marked urgent.</p>
+                        </div>
+                    </div>
 
-            <div class="wrap hero-foot">
-                <p class="hero-sub">Junior Python and AI developer at Enterprise Analytic in Ahmedabad, and a 2026 computer science graduate. I work on FastAPI backends, voice and chat agents, and machine learning that ships as a real product.</p>
-                <div class="hero-actions">
-                    <a class="btn btn-primary" href="#work">See my work</a>
-                    <a class="btn" href="mailto:hp040912@gmail.com">Email me</a>
-                    <button class="btn btn-ask" type="button" data-ask-open data-ask-listen><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>Ask by voice</button>
-                </div>
-            </div>
-        </section>
-
-        <!-- Work -->
-        <section class="section work" id="work" aria-labelledby="work-title">
-            <div class="wrap">
-                <div class="section-head">
-                    <h2 id="work-title">Selected work</h2>
-                    <p>Five projects, from a production voice-booking platform to a webcam game you play with your finger.</p>
-                </div>
-
-                <div class="work-layout">
-                    <ol class="project-list" data-projects>
-                        <li class="project is-active" data-image="images/web/bizfusion.webp" data-url="bizfusion.ai">
-                            <img class="project-shot" src="images/web/bizfusion.webp" width="1400" height="665" alt="Bizfusion.ai landing page" loading="lazy">
-                            <div class="project-body">
-                                <h3 class="project-title">Bizfusion.ai</h3>
-                                <p>A booking platform where businesses get an AI receptionist on the phone and in chat. I built multi-tenant FastAPI services, the secure admin panel and real-time voice flows with Twilio, OpenAI and Azure, all async with WebSockets.</p>
-                                <p class="project-stack">Python, FastAPI, WebSockets, asyncio, Twilio, OpenAI, Azure</p>
-                                <div class="project-links">
-                                    <a href="https://bizfusion.ai/" target="_blank" rel="noopener">Visit site<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
-                                </div>
-                            </div>
-                        </li>
-                        <li class="project" data-image="images/web/agrinova.webp" data-url="agrinova.me">
-                            <img class="project-shot" src="images/web/agrinova.webp" width="1400" height="689" alt="AgriNova home page with a green crop field" loading="lazy">
-                            <div class="project-body">
-                                <h3 class="project-title">AgriNova</h3>
-                                <p>Tells a farmer which crops suit their land. A Random Forest model reads more than ten soil and weather readings and ranks the six best crops, with over 90% accuracy.</p>
-                                <p class="project-stack">Python, FastAPI, React, scikit-learn, pandas, NumPy</p>
-                                <div class="project-links">
-                                    <a href="https://agrinova.me/" target="_blank" rel="noopener">Visit site<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
-                                    <a href="https://github.com/hitten04/AgriNova" target="_blank" rel="noopener">View code<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
-                                </div>
-                            </div>
-                        </li>
-                        <li class="project" data-image="images/web/intellidocs.webp" data-url="intellidocs1.streamlit.app">
-                            <img class="project-shot" src="images/web/intellidocs.webp" width="1400" height="662" alt="IntelliDocs app with a document upload sidebar" loading="lazy">
-                            <div class="project-body">
-                                <h3 class="project-title">IntelliDocs</h3>
-                                <p>Upload a PDF, Word file or text file and ask it questions. Documents are split and stored in ChromaDB, and Groq-hosted language models write the answers.</p>
-                                <p class="project-stack">Python, Streamlit, Groq LLMs, ChromaDB</p>
-                                <div class="project-links">
-                                    <a href="https://intellidocs1.streamlit.app/" target="_blank" rel="noopener">Try it<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
-                                    <a href="https://github.com/hitten04/IntelliDocs" target="_blank" rel="noopener">View code<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
-                                </div>
-                            </div>
-                        </li>
-                        <li class="project" data-image="images/web/virtualaudioguide.webp" data-url="github.com/hitten04/VirtualAudioGuide">
-                            <img class="project-shot" src="images/web/virtualaudioguide.webp" width="1400" height="687" alt="Virtual Audio Guide home page, Discover the World Through Sound" loading="lazy">
-                            <div class="project-body">
-                                <h3 class="project-title">Virtual Audio Guide</h3>
-                                <p>Audio tours for places you visit. I built the Django REST APIs for guides, users and media, and designed the PostgreSQL schema behind the React front end.</p>
-                                <p class="project-stack">Python, Django REST Framework, React, PostgreSQL, Bootstrap</p>
-                                <div class="project-links">
-                                    <a href="https://github.com/hitten04/VirtualAudioGuide" target="_blank" rel="noopener">View code<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
-                                </div>
-                            </div>
-                        </li>
-                        <li class="project" data-image="images/web/visiontap-cover.webp" data-url="github.com/hitten04/VisionTap">
-                            <img class="project-shot" src="images/web/visiontap-cover.webp" width="1400" height="788" alt="VisionTap cover: Hiten raising his hand with tracking points drawn on it, next to a screenshot of the game and the OpenCV, Python and MediaPipe logos" loading="lazy">
-                            <div class="project-body">
-                                <h3 class="project-title">VisionTap</h3>
-                                <p>A webcam game: circles appear on screen and you tap them with your finger in the air. MediaPipe tracks the hand, and hits are checked against each circle's position and radius as levels speed up.</p>
-                                <p class="project-stack">Python, OpenCV, MediaPipe, NumPy, Tkinter</p>
-                                <div class="project-links">
-                                    <a href="https://github.com/hitten04/VisionTap-Circles-game-using-Opencv" target="_blank" rel="noopener">View code<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
-                                </div>
-                            </div>
-                        </li>
-                    </ol>
-
-                    <div class="project-preview" aria-hidden="true">
-                        <div class="preview-window">
-                            <div class="preview-bar">
-                                <span class="preview-dots"><i></i><i></i><i></i></span>
-                                <span class="preview-url" data-preview-url>bizfusion.ai</span>
-                            </div>
-                            <div class="preview-frame" data-preview>
-                                <img src="images/web/bizfusion.webp" alt="" class="is-shown">
+                    <div class="call-card" data-for="4">
+                        <div class="call-bar">
+                            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                            <span class="call-title">Integrations</span>
+                            <span class="call-tag">Example</span>
+                        </div>
+                        <div class="call-body demo">
+                            <p class="demo-lead">Every tool you use, talking to each other.</p>
+                            <div class="links">
+                                <svg viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true">
+                                    <g class="wire"><path d="M0 20C90 20 60 60 150 60"/><path d="M0 60H150"/><path d="M0 100C90 100 60 60 150 60"/><path d="M150 60C240 60 210 20 300 20"/><path d="M150 60H300"/><path d="M150 60C240 60 210 100 300 100"/></g>
+                                    <g class="pulse"><path pathLength="100" d="M0 20C90 20 60 60 150 60"/><path pathLength="100" d="M0 60H150"/><path pathLength="100" d="M0 100C90 100 60 60 150 60"/><path pathLength="100" d="M150 60C240 60 210 20 300 20"/><path pathLength="100" d="M150 60H300"/><path pathLength="100" d="M150 60C240 60 210 100 300 100"/></g>
+                                </svg>
+                                <ul class="links-in"><li>Phone</li><li>Chat</li><li>Website</li></ul>
+                                <strong>Your software</strong>
+                                <ul class="links-out"><li>Calendar</li><li>CRM</li><li>Payments</li></ul>
                             </div>
                         </div>
                     </div>
                 </div>
 
+                <div class="hero-foot">
+                    <div class="hero-subs">
+                        <p class="hero-sub" data-for="0">Junior Python and AI developer at Enterprise Analytic in Ahmedabad, and a 2026 computer science graduate. I work on FastAPI backends, voice and chat agents, and machine learning that ships as a real product.</p>
+                        <p class="hero-sub" data-for="1">Agents that take a request on the phone or in chat, use your tools to get it done, and ask a person before anything that matters. I build them with Python, OpenAI and real-time voice.</p>
+                        <p class="hero-sub" data-for="2">Custom software from the database up: async FastAPI services, WebSockets for anything live, secure admin panels, and code the next developer can pick up without a call to me.</p>
+                        <p class="hero-sub" data-for="3">AI development that ends in a working feature. I train and test the model, put it behind an API, and connect it to the place where someone makes a decision.</p>
+                        <p class="hero-sub" data-for="4">I connect the tools a business already pays for, so a call, a chat or a form fills in the calendar, the CRM and the invoice without anyone copying and pasting.</p>
+                    </div>
+                    <div class="hero-actions">
+                        <a class="btn btn-primary" href="#work">See my work</a>
+                        <a class="btn btn-ghost" href="mailto:hp040912@gmail.com">Email me</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Work: stacked cards, each with a browser window that settles as it arrives -->
+        <section class="section work" id="work" aria-labelledby="work-title">
+            <div class="wrap">
+                <div class="work-head">
+                    <h2 id="work-title">Things I've built and shipped.</h2>
+                    <p>Live products, client platforms and experiments. Each card says what kind of project it is and links to the real thing.</p>
+                </div>
+
+                <div class="cards" data-projects>
+                    <article class="pcard" id="project-bizfusion" data-project="bizfusion" style="--i:0">
+                        <div class="pcard-copy">
+                            <div class="pcard-tags"><span class="tag">AI voice platform</span><span class="tag tag-live">Live</span></div>
+                            <h3>Bizfusion.ai</h3>
+                            <p>A booking platform where businesses get an AI receptionist on the phone and in chat. I built multi-tenant FastAPI services, the secure admin panel and real-time voice flows with Twilio, OpenAI and Azure, all async with WebSockets.</p>
+                            <ul class="stack" aria-label="Built with"><li>Python</li><li>FastAPI</li><li>WebSockets</li><li>asyncio</li><li>Twilio</li><li>OpenAI</li><li>Azure</li></ul>
+                            <div class="pcard-links">
+                                <a class="btn btn-primary btn-small" href="https://bizfusion.ai/" target="_blank" rel="noopener">Visit site<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
+                            </div>
+                        </div>
+                        <div class="pcard-stage">
+                            <div class="pwin">
+                                <div class="pwin-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="pwin-url">bizfusion.ai</span></div>
+                                <img src="images/web/bizfusion.webp" width="1400" height="665" alt="Bizfusion.ai landing page" loading="lazy">
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="pcard" id="project-wellgenz" data-project="wellgenz" style="--i:1">
+                        <div class="pcard-copy">
+                            <div class="pcard-tags"><span class="tag">Recruitment software</span><span class="tag tag-live">Live</span></div>
+                            <h3>WellGenz</h3>
+                            <p>Hiring software that takes a role from first resume to final offer: branded career pages, AI resume parsing and match scores, applicant tracking, and interview and offer emails. I built its public website in Next.js, with a CSS 3D hiring diagram and motion that respects reduced-motion settings.</p>
+                            <ul class="stack" aria-label="Built with"><li>Next.js</li><li>TypeScript</li><li>Tailwind CSS</li><li>Motion</li><li>Playwright</li><li>Cloudflare Pages</li></ul>
+                            <div class="pcard-links">
+                                <a class="btn btn-primary btn-small" href="https://wellgenz.com/" target="_blank" rel="noopener">Visit site<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
+                                <a class="btn btn-ghost btn-small" href="https://github.com/hitten04/wellgenz" target="_blank" rel="noopener">View code<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
+                            </div>
+                        </div>
+                        <div class="pcard-stage">
+                            <div class="pwin">
+                                <div class="pwin-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="pwin-url">wellgenz.com</span></div>
+                                <img src="images/web/wellgenz.webp" width="1400" height="788" alt="WellGenz product tour: Meet Wellgenz, your whole hiring team in one calm workspace, beside its hiring dashboard" loading="lazy">
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="pcard" id="project-agrinova" data-project="agrinova" style="--i:2">
+                        <div class="pcard-copy">
+                            <div class="pcard-tags"><span class="tag">Agritech and machine learning</span><span class="tag tag-live">Live</span></div>
+                            <h3>AgriNova</h3>
+                            <p>Tells a farmer which crops suit their land. A Random Forest model reads more than ten soil and weather readings and ranks the six best crops, with over 90% accuracy.</p>
+                            <ul class="stack" aria-label="Built with"><li>Python</li><li>FastAPI</li><li>React</li><li>scikit-learn</li><li>pandas</li><li>NumPy</li></ul>
+                            <div class="pcard-links">
+                                <a class="btn btn-primary btn-small" href="https://agrinova.me/" target="_blank" rel="noopener">Visit site<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
+                                <a class="btn btn-ghost btn-small" href="https://github.com/hitten04/AgriNova" target="_blank" rel="noopener">View code<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
+                            </div>
+                        </div>
+                        <div class="pcard-stage">
+                            <div class="pwin">
+                                <div class="pwin-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="pwin-url">agrinova.me</span></div>
+                                <img src="images/web/agrinova.webp" width="1400" height="689" alt="AgriNova home page with a green crop field" loading="lazy">
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="pcard" id="project-intellidocs" data-project="intellidocs" style="--i:3">
+                        <div class="pcard-copy">
+                            <div class="pcard-tags"><span class="tag">Document AI</span><span class="tag tag-live">Live demo</span></div>
+                            <h3>IntelliDocs</h3>
+                            <p>Upload a PDF, Word file or text file and ask it questions. Documents are split and stored in ChromaDB, and Groq-hosted language models write the answers.</p>
+                            <ul class="stack" aria-label="Built with"><li>Python</li><li>Streamlit</li><li>Groq LLMs</li><li>ChromaDB</li></ul>
+                            <div class="pcard-links">
+                                <a class="btn btn-primary btn-small" href="https://intellidocs1.streamlit.app/" target="_blank" rel="noopener">Try it<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
+                                <a class="btn btn-ghost btn-small" href="https://github.com/hitten04/IntelliDocs" target="_blank" rel="noopener">View code<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
+                            </div>
+                        </div>
+                        <div class="pcard-stage">
+                            <div class="pwin">
+                                <div class="pwin-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="pwin-url">intellidocs1.streamlit.app</span></div>
+                                <img src="images/web/intellidocs.webp" width="1400" height="662" alt="IntelliDocs app with a document upload sidebar" loading="lazy">
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="pcard" id="project-audioguide" data-project="audioguide" style="--i:4">
+                        <div class="pcard-copy">
+                            <div class="pcard-tags"><span class="tag">Travel web platform</span><span class="tag">Open source</span></div>
+                            <h3>Virtual Audio Guide</h3>
+                            <p>Audio tours for places you visit. I built the Django REST APIs for guides, users and media, and designed the PostgreSQL schema behind the React front end.</p>
+                            <ul class="stack" aria-label="Built with"><li>Python</li><li>Django REST Framework</li><li>React</li><li>PostgreSQL</li><li>Bootstrap</li></ul>
+                            <div class="pcard-links">
+                                <a class="btn btn-ghost btn-small" href="https://github.com/hitten04/VirtualAudioGuide" target="_blank" rel="noopener">View code<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
+                            </div>
+                        </div>
+                        <div class="pcard-stage">
+                            <div class="pwin">
+                                <div class="pwin-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="pwin-url">github.com/hitten04/VirtualAudioGuide</span></div>
+                                <img src="images/web/virtualaudioguide.webp" width="1400" height="687" alt="Virtual Audio Guide home page, Discover the World Through Sound" loading="lazy">
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="pcard" id="project-visiontap" data-project="visiontap" style="--i:5">
+                        <div class="pcard-copy">
+                            <div class="pcard-tags"><span class="tag">Computer vision game</span><span class="tag">Open source</span></div>
+                            <h3>VisionTap</h3>
+                            <p>A webcam game: circles appear on screen and you tap them with your finger in the air. MediaPipe tracks the hand, and hits are checked against each circle's position and radius as levels speed up.</p>
+                            <ul class="stack" aria-label="Built with"><li>Python</li><li>OpenCV</li><li>MediaPipe</li><li>NumPy</li><li>Tkinter</li></ul>
+                            <div class="pcard-links">
+                                <a class="btn btn-ghost btn-small" href="https://github.com/hitten04/VisionTap-Circles-game-using-Opencv" target="_blank" rel="noopener">View code<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
+                            </div>
+                        </div>
+                        <div class="pcard-stage">
+                            <div class="pwin">
+                                <div class="pwin-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="pwin-url">github.com/hitten04/VisionTap</span></div>
+                                <img src="images/web/visiontap-cover.webp" width="1400" height="788" alt="VisionTap cover: Hiten raising his hand with tracking points drawn on it, next to a screenshot of the game and the OpenCV, Python and MediaPipe logos" loading="lazy">
+                            </div>
+                        </div>
+                    </article>
+                </div>
+
                 <div class="more-work">
                     <p>More experiments, from board games to speech recognition, live on GitHub.</p>
-                    <a class="btn btn-small" href="https://github.com/hitten04" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2"/></svg>See all repositories</a>
+                    <a class="btn btn-ghost btn-small" href="https://github.com/hitten04" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2"/></svg>See all repositories</a>
                 </div>
             </div>
         </section>
@@ -178,10 +306,14 @@
         <!-- Experience -->
         <section class="section experience" id="experience" aria-labelledby="experience-title">
             <div class="wrap exp-grid">
-                <h2 id="experience-title">Experience</h2>
-                <article class="job">
+                <div class="exp-side">
+                    <h2 id="experience-title">Experience</h2>
+                    <p>From intern to junior developer at the same company.</p>
+                </div>
+                <article class="job panel">
                     <header class="job-head">
                         <h3>Enterprise Analytic</h3>
+                        <p>Ahmedabad</p>
                     </header>
                     <ol class="roles">
                         <li class="role is-current">
@@ -208,29 +340,31 @@
             </div>
         </section>
 
-        <!-- Skills -->
-        <section class="section skills" id="skills" aria-labelledby="skills-title">
-            <div class="wrap">
-                <div class="section-head">
-                    <h2 id="skills-title">What I work with</h2>
-                    <p>The languages, frameworks and tools behind the projects above.</p>
-                </div>
-                <div class="skill-groups">
-                    <div class="skill-group">
-                        <h3>Languages</h3>
-                        <ul><li>Python</li><li>SQL</li><li>Java</li><li>JavaScript</li><li>HTML</li><li>CSS</li></ul>
+        <!-- Skills, on a light canvas -->
+        <section class="section-canvas skills" id="skills" aria-labelledby="skills-title">
+            <div class="canvas">
+                <div class="wrap">
+                    <div class="section-head">
+                        <h2 id="skills-title">What I work with</h2>
+                        <p>The languages, frameworks and tools behind the projects above.</p>
                     </div>
-                    <div class="skill-group">
-                        <h3>Frameworks and libraries</h3>
-                        <ul><li>FastAPI</li><li>Django</li><li>React</li><li>Streamlit</li><li>pandas</li><li>NumPy</li><li>Matplotlib</li><li>Bootstrap</li></ul>
-                    </div>
-                    <div class="skill-group">
-                        <h3>Tools and platforms</h3>
-                        <ul><li>PostgreSQL</li><li>MySQL</li><li>Git and GitHub</li><li>Power BI</li><li>n8n agents</li><li>Jupyter</li><li>VS Code</li><li>Cursor</li></ul>
-                    </div>
-                    <div class="skill-group">
-                        <h3>Foundations</h3>
-                        <ul><li>Data structures and algorithms</li><li>Object-oriented programming</li><li>Database systems</li><li>Operating systems</li></ul>
+                    <div class="skill-groups">
+                        <div class="skill-group">
+                            <h3>Languages</h3>
+                            <ul><li>Python</li><li>SQL</li><li>Java</li><li>JavaScript</li><li>TypeScript</li><li>HTML and CSS</li></ul>
+                        </div>
+                        <div class="skill-group">
+                            <h3>Frameworks and libraries</h3>
+                            <ul><li>FastAPI</li><li>Django</li><li>React</li><li>Next.js</li><li>Streamlit</li><li>pandas and NumPy</li><li>scikit-learn</li></ul>
+                        </div>
+                        <div class="skill-group">
+                            <h3>AI and integrations</h3>
+                            <ul><li>OpenAI and GPT prompts</li><li>Twilio voice</li><li>ElevenLabs speech</li><li>Groq LLMs</li><li>ChromaDB</li><li>n8n agents</li></ul>
+                        </div>
+                        <div class="skill-group">
+                            <h3>Data and tools</h3>
+                            <ul><li>PostgreSQL</li><li>MySQL</li><li>Git and GitHub</li><li>Power BI</li><li>Jupyter</li><li>VS Code and Cursor</li></ul>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -248,7 +382,7 @@
                     <p>I completed my B.E. in Computer Science Engineering at Lok Jagruti University in July 2026 with a CGPA of 7.81, and now work as a junior Python and AI developer at Enterprise Analytic. Most of my time goes into Python backends and AI integrations, and I learn fastest by shipping something people can actually use. At Hackovate LJ 2025 my team placed in the top 50 of 245.</p>
 
                     <div class="facts">
-                        <div class="fact-block">
+                        <div class="fact-block panel">
                             <h3>Education</h3>
                             <ol class="timeline">
                                 <li><span class="tl-year">2022 to 2026</span><span class="tl-what">B.E. Computer Science Engineering, Lok Jagruti University. CGPA 7.81</span></li>
@@ -256,7 +390,7 @@
                                 <li><span class="tl-year">2019 to 2020</span><span class="tl-what">Class 10, Sarvoday Vidhyamandir. 86.5%</span></li>
                             </ol>
                         </div>
-                        <div class="fact-block">
+                        <div class="fact-block panel">
                             <h3>Certificates</h3>
                             <ul class="certs">
                                 <li>Oracle Cloud Infrastructure 2024 Generative AI Professional <span>Oracle</span></li>
@@ -269,57 +403,59 @@
             </div>
         </section>
 
-        <!-- Contact -->
-        <section class="section contact" id="contact" aria-labelledby="contact-title">
-            <div class="wrap contact-grid">
-                <div class="contact-copy">
-                    <h2 id="contact-title">Have a project in mind?</h2>
-                    <p>Email is the quickest way to reach me. You can also use the form.</p>
-                    <a class="contact-email" href="mailto:hp040912@gmail.com">hp040912@gmail.com</a>
-                    <ul class="contact-list">
-                        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h3l2 5-2.5 1.5a11 11 0 0 0 7 7L16 14l5 2v3a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2"/></svg><a href="tel:+919558883186">+91 95588 83186</a></li>
-                        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h3.5v11H4zM5.75 3.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM10 9h3.3v1.6c.5-.9 1.7-1.9 3.6-1.9 3.6 0 4.1 2.3 4.1 5.3V20h-3.5v-5.3c0-1.3 0-2.9-1.8-2.9s-2.1 1.4-2.1 2.8V20H10z" class="fill"/></svg><a href="https://www.linkedin.com/in/hitenpatel2004" target="_blank" rel="noopener">LinkedIn</a></li>
-                        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2"/></svg><a href="https://github.com/hitten04" target="_blank" rel="noopener">GitHub</a></li>
-                        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Ahmedabad, Gujarat</span></li>
-                    </ul>
-                </div>
+        <!-- Contact, on a light canvas -->
+        <section class="section-canvas contact" id="contact" aria-labelledby="contact-title">
+            <div class="canvas">
+                <div class="wrap contact-grid">
+                    <div class="contact-copy">
+                        <h2 id="contact-title">Have a project in mind?</h2>
+                        <p>Email is the quickest way to reach me. You can also use the form.</p>
+                        <a class="contact-email" href="mailto:hp040912@gmail.com">hp040912@gmail.com</a>
+                        <ul class="contact-list">
+                            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h3l2 5-2.5 1.5a11 11 0 0 0 7 7L16 14l5 2v3a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2"/></svg><a href="tel:+919558883186">+91 95588 83186</a></li>
+                            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h3.5v11H4zM5.75 3.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM10 9h3.3v1.6c.5-.9 1.7-1.9 3.6-1.9 3.6 0 4.1 2.3 4.1 5.3V20h-3.5v-5.3c0-1.3 0-2.9-1.8-2.9s-2.1 1.4-2.1 2.8V20H10z" class="fill"/></svg><a href="https://www.linkedin.com/in/hitenpatel2004" target="_blank" rel="noopener">LinkedIn</a></li>
+                            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2"/></svg><a href="https://github.com/hitten04" target="_blank" rel="noopener">GitHub</a></li>
+                            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Ahmedabad, Gujarat</span></li>
+                        </ul>
+                    </div>
 
-                <form class="contact-form" id="contactForm" action="https://formspree.io/f/moveqwob" method="POST" novalidate>
-                    <div class="field">
-                        <label for="name">Your name</label>
-                        <input type="text" id="name" name="name" autocomplete="name" required>
-                        <p class="field-error" id="name-error" hidden>Enter your name so I know who to reply to.</p>
-                    </div>
-                    <div class="field">
-                        <label for="email">Email</label>
-                        <input type="email" id="email" name="email" autocomplete="email" required>
-                        <p class="field-error" id="email-error" hidden>Enter an email address like name@example.com.</p>
-                    </div>
-                    <div class="field">
-                        <label for="subject">Subject</label>
-                        <input type="text" id="subject" name="subject" required>
-                        <p class="field-error" id="subject-error" hidden>Add a short subject.</p>
-                    </div>
-                    <div class="field">
-                        <label for="message">Message</label>
-                        <textarea id="message" name="message" rows="5" required></textarea>
-                        <p class="field-error" id="message-error" hidden>Write a message before sending.</p>
-                    </div>
-                    <input type="hidden" name="_next" value="thanks.html">
-                    <button type="submit" class="btn btn-primary">Send message</button>
-                </form>
+                    <form class="contact-form" id="contactForm" action="https://formspree.io/f/moveqwob" method="POST" novalidate>
+                        <div class="field">
+                            <label for="name">Your name</label>
+                            <input type="text" id="name" name="name" autocomplete="name" required>
+                            <p class="field-error" id="name-error" hidden>Enter your name so I know who to reply to.</p>
+                        </div>
+                        <div class="field">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" autocomplete="email" required>
+                            <p class="field-error" id="email-error" hidden>Enter an email address like name@example.com.</p>
+                        </div>
+                        <div class="field">
+                            <label for="subject">Subject</label>
+                            <input type="text" id="subject" name="subject" required>
+                            <p class="field-error" id="subject-error" hidden>Add a short subject.</p>
+                        </div>
+                        <div class="field">
+                            <label for="message">Message</label>
+                            <textarea id="message" name="message" rows="5" required></textarea>
+                            <p class="field-error" id="message-error" hidden>Write a message before sending.</p>
+                        </div>
+                        <input type="hidden" name="_next" value="thanks.html">
+                        <button type="submit" class="btn btn-primary">Send message</button>
+                    </form>
+                </div>
             </div>
         </section>
     </main>
 
     <button class="ask-fab" type="button" data-ask-open data-ask-listen aria-label="Ask this site by voice" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span>Ask this site</span></button>
 
-    <section class="ask" id="ask" role="dialog" aria-modal="false" aria-labelledby="ask-title" hidden>
+    <section class="ask" id="ask" role="dialog" aria-modal="false" aria-labelledby="ask-title" data-lenis-prevent hidden>
         <div class="wrap ask-inner">
             <div class="ask-top">
                 <h2 class="ask-title" id="ask-title">Ask this site</h2>
                 <div class="ask-tools">
-                    <label class="ask-toggle"><input type="checkbox" id="ask-speak" checked> Read answers aloud</label>
+                    <label class="ask-toggle"><input type="checkbox" id="ask-speak" checked> Read aloud</label>
                     <button class="icon-btn" type="button" data-ask-close aria-label="Close Ask this site">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                     </button>
@@ -340,7 +476,7 @@
 
             <form class="ask-form" data-ask-form>
                 <label class="sr-only" for="ask-input">Type a question</label>
-                <input id="ask-input" type="text" autocomplete="off" enterkeyhint="send" placeholder="For example: what does Hiten build?">
+                <input id="ask-input" type="text" autocomplete="off" enterkeyhint="send" placeholder="What does Hiten build?">
                 <button class="ask-mic" type="button" data-ask-mic aria-pressed="false" aria-label="Ask by voice"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
                 <button class="btn btn-primary ask-send" type="submit">Ask</button>
             </form>
@@ -366,6 +502,7 @@
         </div>
     </footer>
 
-    <script src="js/script.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+    <script src="js/script.js" defer></script>
 </body>
 </html>
